@@ -1,0 +1,68 @@
+{
+  "info": {
+    "name": "CargoTrace UAS API",
+    "description": "REST API checks for authentication, role-aware shipments, tracking, master data, exceptions and Nominatim geocoding.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "shipment_id", "value": "1" },
+    { "key": "carrier_id", "value": "1" },
+    { "key": "location_id", "value": "1" },
+    { "key": "exception_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (saves bearer token)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Login returns 201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('token', pm.response.json().data.token);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@cargotrace.com\",\n  \"password\": \"CargoTrack#2026!\",\n  \"device_name\": \"Postman UAS\"\n}" }, "url": "{{base_url}}/auth/login" }
+        },
+        { "name": "Current user", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/auth/me" } },
+        { "name": "Logout / revoke token", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Shipments and tracking",
+      "item": [
+        { "name": "List with filters", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/shipments?status=IN_TRANSIT&delayed=0&sort=current_eta&direction=asc&per_page=10" } },
+        { "name": "Create shipment", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"customer_id\": 3, \"carrier_id\": 1, \"origin_id\": 1, \"destination_id\": 5, \"scenario_id\": 1,\n  \"cargo_type\": \"Demo cargo\", \"total_weight_kg\": 120, \"total_volume_cbm\": 2,\n  \"expected_departure\": \"2026-12-01 09:00:00\", \"expected_arrival\": \"2026-12-05 09:00:00\"\n}" }, "url": "{{base_url}}/shipments" } },
+        { "name": "Show shipment", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/shipments/{{shipment_id}}" } },
+        { "name": "Update shipment", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Updated from Postman\"\n}" }, "url": "{{base_url}}/shipments/{{shipment_id}}" } },
+        { "name": "Tracking timeline", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/shipments/{{shipment_id}}/tracking" } },
+        { "name": "Transition status", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"BOOKED\", \"event_type\": \"BOOKING_CONFIRMED\", \"location_name\": \"Jakarta\"\n}" }, "url": "{{base_url}}/shipments/{{shipment_id}}/transition" } },
+        { "name": "Delete shipment (Admin only)", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/shipments/{{shipment_id}}" } }
+      ]
+    },
+    {
+      "name": "Carriers and locations",
+      "item": [
+        { "name": "List carriers", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/carriers" } },
+        { "name": "Create carrier", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"DEMO-CARRIER\", \"name\": \"Demo Carrier\", \"mode\": \"OCEAN\"\n}" }, "url": "{{base_url}}/carriers" } },
+        { "name": "Show carrier", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/carriers/{{carrier_id}}" } },
+        { "name": "Update carrier", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Updated Demo Carrier\"\n}" }, "url": "{{base_url}}/carriers/{{carrier_id}}" } },
+        { "name": "Delete carrier (Admin only; must be unused)", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/carriers/{{carrier_id}}" } },
+        { "name": "List locations", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/locations" } },
+        { "name": "Create location", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"DEMO-LOC\", \"name\": \"Demo Port\", \"city\": \"Jakarta\", \"country_code\": \"ID\", \"country_name\": \"Indonesia\", \"latitude\": -6.1, \"longitude\": 106.8\n}" }, "url": "{{base_url}}/locations" } },
+        { "name": "Show location", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/locations/{{location_id}}" } },
+        { "name": "Update location", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"city\": \"Tangerang\"\n}" }, "url": "{{base_url}}/locations/{{location_id}}" } },
+        { "name": "Delete location (Admin only; must be unused)", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/locations/{{location_id}}" } },
+        { "name": "Geocode a place", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/geocode?q=Port%20of%20Jakarta" } }
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        { "name": "List exceptions", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/exceptions?status=OPEN" } },
+        { "name": "Create exception", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"shipment_id\": 1, \"exception_type\": \"WEATHER_DELAY\", \"severity\": \"MEDIUM\", \"root_cause\": \"Weather advisory\", \"delay_hours\": 6\n}" }, "url": "{{base_url}}/exceptions" } },
+        { "name": "Show exception", "request": { "method": "GET", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/exceptions/{{exception_id}}" } },
+        { "name": "Update exception", "request": { "method": "PUT", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"INVESTIGATING\", \"severity\": \"HIGH\"\n}" }, "url": "{{base_url}}/exceptions/{{exception_id}}" } },
+        { "name": "Resolve exception", "request": { "method": "POST", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"resolution_notes\": \"Route resumed safely.\"\n}" }, "url": "{{base_url}}/exceptions/{{exception_id}}/resolve" } }
+        ,{ "name": "Delete exception (Admin only)", "request": { "method": "DELETE", "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{base_url}}/exceptions/{{exception_id}}" } }
+      ]
+    }
+  ]
+}
