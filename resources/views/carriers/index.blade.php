@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <h2 class="text-lg font-bold text-[#0F172A]">Integrated Shipping Lines & Freight Carriers</h2>
-            <p class="text-xs text-[#475569]">Manage multimodal ocean and air carriers integrated with automated tracking webhooks.</p>
+            <p class="text-xs text-[#475569]">Manage sea freight carriers and maritime shipping lines integrated with automated AIS tracking webhooks.</p>
         </div>
         <button type="button" onclick="document.getElementById('addCarrierModal').classList.remove('hidden')"
             class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#020617] text-white text-xs font-bold shadow-xs transition-all">
@@ -28,10 +28,7 @@
                         <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A]">
                             {{ $carrier->code }}
                         </span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase
-                            @if($carrier->mode === 'OCEAN') bg-blue-100 text-blue-800
-                            @elseif($carrier->mode === 'AIR') bg-sky-100 text-sky-800
-                            @else bg-purple-100 text-purple-800 @endif">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800">
                             {{ $carrier->mode }}
                         </span>
                     </div>
@@ -83,10 +80,7 @@
             <div>
                 <label class="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-1">Transport Mode *</label>
                 <select name="mode" required class="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0284C7]">
-                    <option value="OCEAN">OCEAN</option>
-                    <option value="AIR">AIR</option>
-                    <option value="LAND">LAND</option>
-                    <option value="MULTIMODAL">MULTIMODAL</option>
+                    <option value="OCEAN">OCEAN (Sea Freight)</option>
                 </select>
             </div>
 

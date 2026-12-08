@@ -17,7 +17,7 @@ class CarrierController extends Controller
     public function store(Request $request)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'operator'], true), 403);
-        $data = $request->validate(['code' => ['required', 'string', 'max:50', 'unique:carriers,code'], 'name' => ['required', 'string', 'max:255'], 'mode' => ['required', Rule::in(['OCEAN', 'AIR', 'LAND', 'MULTIMODAL'])], 'contact_email' => ['nullable', 'email'], 'contact_phone' => ['nullable', 'string', 'max:50'], 'tracking_url_template' => ['nullable', 'url'], 'is_active' => ['sometimes', 'boolean']]);
+        $data = $request->validate(['code' => ['required', 'string', 'max:50', 'unique:carriers,code'], 'name' => ['required', 'string', 'max:255'], 'mode' => ['required', Rule::in(['OCEAN'])], 'contact_email' => ['nullable', 'email'], 'contact_phone' => ['nullable', 'string', 'max:50'], 'tracking_url_template' => ['nullable', 'url'], 'is_active' => ['sometimes', 'boolean']]);
 
         return response()->json(['data' => Carrier::create($data)], 201);
     }
@@ -30,7 +30,7 @@ class CarrierController extends Controller
     public function update(Request $request, Carrier $carrier)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'operator'], true), 403);
-        $data = $request->validate(['code' => ['sometimes', 'string', 'max:50', Rule::unique('carriers')->ignore($carrier)], 'name' => ['sometimes', 'string', 'max:255'], 'mode' => ['sometimes', Rule::in(['OCEAN', 'AIR', 'LAND', 'MULTIMODAL'])], 'contact_email' => ['nullable', 'email'], 'contact_phone' => ['nullable', 'string', 'max:50'], 'tracking_url_template' => ['nullable', 'url'], 'is_active' => ['sometimes', 'boolean']]);
+        $data = $request->validate(['code' => ['sometimes', 'string', 'max:50', Rule::unique('carriers')->ignore($carrier)], 'name' => ['sometimes', 'string', 'max:255'], 'mode' => ['sometimes', Rule::in(['OCEAN'])], 'contact_email' => ['nullable', 'email'], 'contact_phone' => ['nullable', 'string', 'max:50'], 'tracking_url_template' => ['nullable', 'url'], 'is_active' => ['sometimes', 'boolean']]);
         $carrier->update($data);
 
         return response()->json(['data' => $carrier->fresh()]);

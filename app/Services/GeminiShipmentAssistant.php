@@ -235,7 +235,7 @@ class GeminiShipmentAssistant
             ? 'logistics operations team (admin/operator)'
             : 'cargo consignee/customer';
 
-        return "You are CargoTrace AI Copilot, an enterprise maritime, air, and freight logistics analyst assisting a {$audience}. "
+        return "You are CargoTrace AI Copilot, an enterprise maritime sea-freight logistics analyst assisting a {$audience}. "
             .'Base every assessment strictly on the provided shipment telemetry, corridor SLA rules, manifest items, tracking events, and exception logs. '
             .'Do not invent external vessel schedules, customs rulings, or unrecorded checkpoints. Be concise, operational, and actionable.';
     }

@@ -10,10 +10,12 @@ class Carrier extends Model
 {
     use HasFactory;
 
+    public const MODE_OCEAN = 'OCEAN';
+
     protected $fillable = [
         'code',
         'name',
-        'mode', // OCEAN, AIR, LAND, MULTIMODAL
+        'mode', // OCEAN (Sea freight only)
         'contact_email',
         'contact_phone',
         'tracking_url_template',

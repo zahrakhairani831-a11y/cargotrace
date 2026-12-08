@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('code', 20)->unique(); // e.g. MAERSK, DHL, ONE, MSC, CMA-CGM
             $table->string('name');
-            $table->enum('mode', ['OCEAN', 'AIR', 'LAND', 'MULTIMODAL'])->default('OCEAN');
+            $table->enum('mode', ['OCEAN'])->default('OCEAN');
             $table->string('contact_email')->nullable();
             $table->string('contact_phone')->nullable();
             $table->string('tracking_url_template')->nullable(); // e.g. https://carrier.com/track/{tracking_number}

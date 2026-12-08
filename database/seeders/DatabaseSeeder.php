@@ -76,8 +76,8 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'code' => 'DHL',
-                'name' => 'DHL Global Forwarding',
-                'mode' => 'MULTIMODAL',
+                'name' => 'DHL Global Forwarding (Ocean Freight)',
+                'mode' => 'OCEAN',
                 'contact_email' => 'cs@dhl.com',
                 'contact_phone' => '+49 228 1820',
                 'tracking_url_template' => 'https://www.dhl.com/global-en/home/tracking.html?tracking-id={tracking_number}',
@@ -102,21 +102,21 @@ class DatabaseSeeder extends Seeder
                 'is_active' => true,
             ],
             [
-                'code' => 'SIA-CARGO',
-                'name' => 'Singapore Airlines Cargo',
-                'mode' => 'AIR',
-                'contact_email' => 'cargo@singaporeair.com',
-                'contact_phone' => '+65 6542 5588',
-                'tracking_url_template' => 'https://www.siacargo.com/track/{tracking_number}',
+                'code' => 'CMA-CGM',
+                'name' => 'CMA CGM Group',
+                'mode' => 'OCEAN',
+                'contact_email' => 'support@cma-cgm.com',
+                'contact_phone' => '+33 4 88 91 90 00',
+                'tracking_url_template' => 'https://www.cma-cgm.com/ebusiness/tracking/search?Reference={tracking_number}',
                 'is_active' => true,
             ],
             [
-                'code' => 'LINFOX',
-                'name' => 'Linfox Logistics Asia',
-                'mode' => 'LAND',
-                'contact_email' => 'enquiries@linfox.com',
-                'contact_phone' => '+61 3 9981 0000',
-                'tracking_url_template' => 'https://www.linfox.com/track/{tracking_number}',
+                'code' => 'EVERGREEN',
+                'name' => 'Evergreen Marine Corp.',
+                'mode' => 'OCEAN',
+                'contact_email' => 'cs@evergreen-marine.com',
+                'contact_phone' => '+886 2 2505 7766',
+                'tracking_url_template' => 'https://ct.shipmentlink.com/servlet/TDB1_CargoTracking.do?BL_NO={tracking_number}',
                 'is_active' => true,
             ]
         ];
@@ -195,8 +195,8 @@ class DatabaseSeeder extends Seeder
         $cDhl = Carrier::where('code', 'DHL')->first();
         $cOne = Carrier::where('code', 'ONE')->first();
         $cMsc = Carrier::where('code', 'MSC')->first();
-        $cSia = Carrier::where('code', 'SIA-CARGO')->first();
-        $cLinfox = Carrier::where('code', 'LINFOX')->first();
+        $cCma = Carrier::where('code', 'CMA-CGM')->first();
+        $cEvergreen = Carrier::where('code', 'EVERGREEN')->first();
 
         $locJkt = Location::where('code', 'IDTPP')->first();
         $locSub = Location::where('code', 'IDSUB')->first();
@@ -270,12 +270,12 @@ class DatabaseSeeder extends Seeder
                 'weight' => 4500, 'volume' => 16.5, 'delayed' => false, 'delay_h' => 0, 'sev' => 'NONE',
                 'pos_lat' => 8.10, 'pos_lng' => 121.50, 'pos_loc' => 'Sulu Sea Western Channel'
             ],
-            // 9. IN TRANSIT - Air Cargo Express
+            // 9. IN TRANSIT - Express Container Vessel (Singapore Strait)
             [
-                'number' => 'CT-2026-0009', 'carrier' => $cSia, 'orig' => $locSin, 'dest' => $locHam, 'sc' => $scenarioA,
-                'status' => Shipment::STATUS_IN_TRANSIT, 'cargo' => 'Priority Aerospace Avionics Modules',
-                'weight' => 1250, 'volume' => 6.8, 'delayed' => false, 'delay_h' => 0, 'sev' => 'NONE',
-                'pos_lat' => 1.36, 'pos_lng' => 103.99, 'pos_loc' => 'Changi Air Cargo Flight SG-084'
+                'number' => 'CT-2026-0009', 'carrier' => $cCma, 'orig' => $locSin, 'dest' => $locHam, 'sc' => $scenarioA,
+                'status' => Shipment::STATUS_IN_TRANSIT, 'cargo' => 'Precision Marine Navigation & Control Modules',
+                'weight' => 4250, 'volume' => 14.8, 'delayed' => false, 'delay_h' => 0, 'sev' => 'NONE',
+                'pos_lat' => 1.26, 'pos_lng' => 104.05, 'pos_loc' => 'Singapore Strait Eastbound Vessel Lane'
             ],
             // 10. IN TRANSIT - Sunda Strait (Matches friend screenshot reference)
             [
@@ -307,7 +307,7 @@ class DatabaseSeeder extends Seeder
             ],
             // 14. IN TRANSIT - Flores Sea
             [
-                'number' => 'CT-2026-0014', 'carrier' => $cLinfox, 'orig' => $locSub, 'dest' => $locSyd, 'sc' => $scenarioC,
+                'number' => 'CT-2026-0014', 'carrier' => $cEvergreen, 'orig' => $locSub, 'dest' => $locSyd, 'sc' => $scenarioC,
                 'status' => Shipment::STATUS_IN_TRANSIT, 'cargo' => 'Processed Seafood Products',
                 'weight' => 15200, 'volume' => 40.0, 'delayed' => false, 'delay_h' => 0, 'sev' => 'NONE',
                 'pos_lat' => -8.10, 'pos_lng' => 120.20, 'pos_loc' => 'Flores Sea Southern Archipelagic Route'
@@ -417,6 +417,9 @@ class DatabaseSeeder extends Seeder
                 'created_by_id' => null,
             ]);
         }
+
+        // Remove legacy non-ocean carriers if no longer referenced
+        Carrier::whereIn('code', ['SIA-CARGO', 'LINFOX'])->whereDoesntHave('shipments')->delete();
 
         // 4 ACTIVE EXCEPTIONS (matching the friend's 4 Exceptions count)
         $s1 = Shipment::where('shipment_number', 'CT-2026-0001')->first();

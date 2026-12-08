@@ -7,7 +7,7 @@
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <h2 class="text-lg font-bold text-[#0F172A]">Maritime Ports, Terminals & Inland Hubs</h2>
+            <h2 class="text-lg font-bold text-[#0F172A]">Maritime Seaports & Container Terminals</h2>
             <p class="text-xs text-[#475569]">Global geospatial routing coordinates and terminal facilities supporting international voyages.</p>
         </div>
         <button type="button" onclick="document.getElementById('addLocationModal').classList.remove('hidden')"

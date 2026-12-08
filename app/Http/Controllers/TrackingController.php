@@ -41,10 +41,8 @@ class TrackingController extends Controller
         $exceptionsCount = $allShipments->filter(fn($s) => $s->exceptions->where('status', '!=', ShipmentException::STATUS_RESOLVED)->count() > 0)->count();
         $deliveredCount = $allShipments->where('status', Shipment::STATUS_DELIVERED)->count();
 
-        // Mode breakdown
-        $oceanCount = $allShipments->filter(fn($s) => $s->carrier && $s->carrier->mode === 'OCEAN')->count();
-        $airCount = $allShipments->filter(fn($s) => $s->carrier && $s->carrier->mode === 'AIR')->count();
-        $landCount = $allShipments->filter(fn($s) => $s->carrier && in_array($s->carrier->mode, ['LAND', 'MULTIMODAL']))->count();
+        // Sea-only mode breakdown
+        $oceanCount = $allShipments->filter(fn($s) => !$s->carrier || $s->carrier->mode === 'OCEAN')->count();
 
         return view('tracking.global-map', compact(
             'allShipments',
@@ -53,9 +51,7 @@ class TrackingController extends Controller
             'delayedCount',
             'exceptionsCount',
             'deliveredCount',
-            'oceanCount',
-            'airCount',
-            'landCount'
+            'oceanCount'
         ));
     }
 }

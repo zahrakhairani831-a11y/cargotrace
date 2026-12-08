@@ -87,7 +87,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <!-- Origin -->
                 <div>
-                    <label class="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-1">Origin Port / Hub *</label>
+                    <label class="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-1">Origin Seaport *</label>
                     <select name="origin_id" required class="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0284C7]">
                         <option value="">Select Origin Location</option>
                         @foreach($locations as $loc)
@@ -100,7 +100,7 @@
 
                 <!-- Destination -->
                 <div>
-                    <label class="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-1">Destination Port / Hub *</label>
+                    <label class="block text-xs font-bold text-[#475569] uppercase tracking-wider mb-1">Destination Seaport *</label>
                     <select name="destination_id" required class="w-full px-3 py-2 rounded-xl text-xs bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0284C7]">
                         <option value="">Select Destination Location</option>
                         @foreach($locations as $loc)

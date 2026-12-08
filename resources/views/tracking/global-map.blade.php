@@ -112,7 +112,7 @@
                 </svg>
             </div>
             <input type="text" id="mapSearchInput"
-                placeholder="Cari pemindahan (cth: CT-2026-0010, armada/kapal/pesawat/truk, rute asal & tujuan, atau lokasi)..."
+                placeholder="Cari pengiriman laut (cth: CT-2026-0010, kapal pelayaran, pelabuhan asal & tujuan, atau perairan)..."
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl text-xs bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
             <p class="mt-1 pl-1 text-[10px] text-slate-400">Tekan Enter untuk mencari lokasi via OpenStreetMap Nominatim.</p>
         </div>
@@ -149,24 +149,12 @@
                 </button>
             </div>
 
-            <!-- Right: Transport Mode Filter -->
-            <div class="flex items-center gap-1">
-                <button type="button" onclick="setModeFilter('ALL')" id="mode-btn-ALL"
-                    class="filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900 text-white transition-all">
-                    Semua Moda
-                </button>
-                <button type="button" onclick="setModeFilter('OCEAN')" id="mode-btn-OCEAN"
-                    class="filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 transition-all">
-                    Laut
-                </button>
-                <button type="button" onclick="setModeFilter('AIR')" id="mode-btn-AIR"
-                    class="filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 transition-all">
-                    Udara
-                </button>
-                <button type="button" onclick="setModeFilter('LAND')" id="mode-btn-LAND"
-                    class="filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 transition-all">
-                    Darat
-                </button>
+            <!-- Right: Sea-Only Transport Mode Indicator -->
+            <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1.5">
+                    <span>🚢</span>
+                    <span>Jalur Laut Only (OCEAN: {{ $oceanCount }})</span>
+                </span>
             </div>
         </div>
     </div>
@@ -384,35 +372,102 @@
 document.addEventListener('DOMContentLoaded', function () {
     const rawShipments = @json($allShipments);
 
-    // Realistic Waypoints Paths for Marine Channels in SE Asia & Routes
-    const corridorWaypoints = {
-        // Strait of Malacca -> Indian Ocean -> Europe
-        MALACCA_NORTH: [
-            [-6.10, 106.88], [-5.85, 106.10], [-4.20, 105.80], [-1.80, 104.90],
-            [1.25, 103.80], [2.10, 102.20], [2.85, 101.15], [3.90, 100.10],
-            [5.40, 98.60], [6.80, 95.80], [7.90, 91.20]
-        ],
-        // South China Sea -> Trans-Pacific / US
-        SCS_PACIFIC: [
-            [1.28, 103.85], [2.60, 105.20], [4.80, 107.90], [7.20, 109.80],
-            [10.50, 113.20], [13.80, 117.40], [18.20, 121.50], [21.50, 126.80]
-        ],
-        // Java Sea -> Sunda Strait -> Australia
-        SUNDA_AUSTRALIA: [
-            [-6.10, 106.88], [-5.92, 105.95], [-6.40, 104.80], [-8.20, 105.20],
-            [-11.50, 108.40], [-16.20, 113.60], [-24.80, 122.50], [-33.97, 151.20]
-        ],
-        // Eastern Indonesia Archipelagic Sea (ALKI II / Makassar)
-        MAKASSAR_ALKI: [
-            [-7.20, 112.73], [-6.20, 115.80], [-4.50, 118.20], [-2.30, 118.40],
-            [0.50, 119.30], [2.80, 120.60], [5.20, 122.10], [14.58, 120.96]
-        ],
-        // Java Sea Inter-Island
-        JAVA_SEA: [
-            [-6.10, 106.88], [-5.60, 108.20], [-5.45, 108.80], [-6.10, 110.80],
-            [-6.80, 112.40], [-7.20, 112.73]
-        ]
-    };
+    // Maritime Sea-Lane Graph (All routes strictly follow ocean & sea passages, never crossing land)
+    const seaEdges = [
+        { from: 'IDTPP', to: 'SGSIN', pts: [[-6.1023, 106.8833], [-5.70, 106.60], [-3.50, 106.20], [-2.35, 105.65], [-1.40, 105.00], [0.30, 104.65], [1.20, 104.00], [1.2644, 103.8222]] },
+        { from: 'IDSUB', to: 'IDTPP', pts: [[-7.1983, 112.7333], [-6.85, 112.60], [-6.25, 111.50], [-5.80, 109.80], [-5.60, 108.20], [-5.85, 107.00], [-6.1023, 106.8833]] },
+        { from: 'IDSUB', to: 'SGSIN', pts: [[-7.1983, 112.7333], [-6.85, 112.60], [-5.45, 108.80], [-3.80, 108.60], [-1.80, 107.50], [0.40, 105.60], [1.20, 104.05], [1.2644, 103.8222]] },
+        { from: 'IDBLW', to: 'MYPKG', pts: [[3.7844, 98.6833], [3.95, 99.85], [3.35, 100.40], [2.9999, 101.3928]] },
+        { from: 'MYPKG', to: 'SGSIN', pts: [[2.9999, 101.3928], [2.45, 101.60], [1.70, 102.90], [1.2644, 103.8222]] },
+        { from: 'MYTPP', to: 'SGSIN', pts: [[1.3653, 103.5489], [1.22, 103.65], [1.2644, 103.8222]] },
+        { from: 'IDMAK', to: 'IDSUB', pts: [[-5.1200, 119.4100], [-5.90, 117.80], [-6.50, 115.80], [-6.85, 113.20], [-7.1983, 112.7333]] },
+        { from: 'IDMAK', to: 'SGSIN', pts: [[-5.1200, 119.4100], [-5.60, 117.50], [-5.50, 114.50], [-4.80, 111.50], [-3.80, 109.20], [-1.80, 108.50], [0.20, 106.50], [1.20, 104.10], [1.2644, 103.8222]] },
+        { from: 'IDMAK', to: 'PHMNL', pts: [[-5.1200, 119.4100], [-4.80, 118.60], [-2.30, 118.40], [0.50, 119.10], [2.50, 119.20], [3.50, 118.80], [6.20, 120.20], [8.10, 121.50], [10.50, 121.20], [12.30, 120.50], [13.80, 120.20], [14.40, 120.60], [14.5833, 120.9667]] },
+        { from: 'PHMNL', to: 'SGSIN', pts: [[14.5833, 120.9667], [14.30, 120.20], [12.50, 117.20], [11.50, 114.20], [8.50, 111.50], [5.80, 108.50], [3.20, 105.80], [1.50, 104.30], [1.2644, 103.8222]] },
+        { from: 'SGSIN', to: 'NLRTM', pts: [[1.2644, 103.8222], [1.70, 102.90], [2.85, 101.15], [3.95, 99.85], [5.90, 97.20], [6.20, 94.50], [5.60, 81.80], [5.40, 79.80], [8.50, 68.00], [11.80, 52.00], [12.50, 45.00], [12.65, 43.35], [15.50, 41.50], [21.50, 38.00], [27.50, 34.00], [29.95, 32.55], [31.25, 32.30], [33.50, 26.00], [35.50, 16.50], [37.20, 8.00], [36.50, -1.50], [35.95, -5.60], [36.80, -9.20], [43.50, -9.60], [48.50, -5.50], [50.20, -1.50], [51.10, 1.45], [51.9547, 4.1486]] },
+        { from: 'NLRTM', to: 'DEHAM', pts: [[51.9547, 4.1486], [53.20, 4.50], [54.10, 7.20], [53.90, 8.60], [53.5323, 9.9723]] },
+        { from: 'IDTPP', to: 'AUSYD', pts: [[-6.1023, 106.8833], [-5.92, 105.95], [-6.40, 104.90], [-8.50, 106.50], [-9.40, 114.00], [-10.90, 122.00], [-11.20, 127.50], [-10.20, 133.50], [-10.40, 138.00], [-10.55, 142.25], [-11.20, 144.50], [-15.50, 147.50], [-21.50, 153.20], [-28.00, 154.20], [-33.9734, 151.2069]] },
+        { from: 'IDSUB', to: 'AUSYD', pts: [[-7.1983, 112.7333], [-7.40, 114.60], [-8.10, 120.20], [-8.30, 124.80], [-8.80, 129.00], [-9.60, 134.00], [-10.40, 138.50], [-10.55, 142.25], [-11.20, 144.50], [-15.50, 147.50], [-21.50, 153.20], [-28.00, 154.20], [-33.9734, 151.2069]] },
+        { from: 'SGSIN', to: 'USLAX', pts: [[1.2644, 103.8222], [2.40, 105.30], [4.80, 107.90], [7.20, 109.80], [11.50, 114.20], [16.50, 118.80], [20.50, 121.80], [24.50, 129.00], [29.00, 145.00], [33.00, 165.00], [35.00, 180.00], [35.00, -180.00], [36.00, -160.00], [35.50, -140.00], [34.20, -125.00], [33.7432, -118.2673]] }
+    ];
+
+    function getSeaWaypoints(originCode, destCode, origLatLng, destLatLng) {
+        if (originCode === destCode) return [origLatLng, destLatLng];
+
+        const adj = {};
+        seaEdges.forEach((edge, i) => {
+            adj[edge.from] = adj[edge.from] || [];
+            adj[edge.to] = adj[edge.to] || [];
+            adj[edge.from].push({ node: edge.to, pts: edge.pts });
+            adj[edge.to].push({ node: edge.from, pts: [...edge.pts].reverse() });
+        });
+
+        if (adj[originCode] && adj[destCode]) {
+            const queue = [[originCode, []]];
+            const visited = new Set([originCode]);
+            while (queue.length > 0) {
+                const [curr, pathPts] = queue.shift();
+                if (curr === destCode && pathPts.length > 0) {
+                    return pathPts;
+                }
+                for (const next of (adj[curr] || [])) {
+                    if (!visited.has(next.node)) {
+                        visited.add(next.node);
+                        const merged = pathPts.length === 0 ? [...next.pts] : pathPts.concat(next.pts.slice(1));
+                        queue.push([next.node, merged]);
+                    }
+                }
+            }
+        }
+
+        return [origLatLng, destLatLng];
+    }
+
+    function splitAntimeridianSegments(waypoints) {
+        const segments = [];
+        let current = [];
+        waypoints.forEach((pt, idx) => {
+            if (idx > 0 && Math.abs(pt[1] - waypoints[idx - 1][1]) > 180) {
+                if (current.length > 0) segments.push(current);
+                current = [pt];
+            } else {
+                current.push(pt);
+            }
+        });
+        if (current.length > 0) segments.push(current);
+        return segments;
+    }
+
+    function computeBearing(lat1Deg, lng1Deg, lat2Deg, lng2Deg) {
+        let dLngDeg = lng2Deg - lng1Deg;
+        if (Math.abs(dLngDeg) > 180) {
+            dLngDeg = dLngDeg > 0 ? dLngDeg - 360 : dLngDeg + 360;
+        }
+        const dLng = dLngDeg * Math.PI / 180;
+        const lat1 = lat1Deg * Math.PI / 180;
+        const lat2 = lat2Deg * Math.PI / 180;
+        const y = Math.sin(dLng) * Math.cos(lat2);
+        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+        return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    }
+
+    function findClosestSegmentIndex(waypoints, lat, lng) {
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < waypoints.length - 1; i++) {
+            const a = waypoints[i];
+            const b = waypoints[i + 1];
+            if (Math.abs(b[1] - a[1]) > 180) continue;
+            const midLat = (a[0] + b[0]) / 2;
+            const midLng = (a[1] + b[1]) / 2;
+            const dist = Math.hypot(lat - midLat, lng - midLng);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestIdx = i + 1;
+            }
+        }
+        return Math.min(bestIdx, Math.max(0, waypoints.length - 1));
+    }
 
     // 1. Initialize Leaflet Map
     const map = L.map('satelliteMap', {
@@ -468,7 +523,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let simIsRunning = true;
     let simSpeedMultiplier = 1;
     let activeFleetFilter = 'ALL';
-    let activeModeFilter = 'ALL';
     let currentSearchTerm = '';
     let selectedShipmentId = null;
 
@@ -499,25 +553,34 @@ document.addEventListener('DOMContentLoaded', function () {
         const destLat = parseFloat(s.destination.latitude);
         const destLng = parseFloat(s.destination.longitude);
 
+        const seaWaypoints = getSeaWaypoints(
+            s.origin ? s.origin.code : '',
+            s.destination ? s.destination.code : '',
+            [origLat, origLng],
+            [destLat, destLng]
+        );
+
         let initialLat = origLat;
         let initialLng = origLng;
+        let nextWaypointIdx = Math.min(1, seaWaypoints.length - 1);
 
-        if (s.latest_tracking_event && s.latest_tracking_event.latitude) {
+        if (s.status === 'DELIVERED') {
+            initialLat = destLat;
+            initialLng = destLng;
+            nextWaypointIdx = seaWaypoints.length - 1;
+        } else if (s.latest_tracking_event && s.latest_tracking_event.latitude) {
             initialLat = parseFloat(s.latest_tracking_event.latitude);
             initialLng = parseFloat(s.latest_tracking_event.longitude);
+            nextWaypointIdx = findClosestSegmentIndex(seaWaypoints, initialLat, initialLng);
         } else {
-            const factor = ((idx % 7) + 1) / 8;
-            initialLat = origLat + (destLat - origLat) * factor;
-            initialLng = origLng + (destLng - origLng) * factor;
+            const wpIdx = Math.min(Math.max(1, Math.floor((seaWaypoints.length - 1) / 2)), seaWaypoints.length - 1);
+            initialLat = seaWaypoints[wpIdx][0];
+            initialLng = seaWaypoints[wpIdx][1];
+            nextWaypointIdx = Math.min(wpIdx + 1, seaWaypoints.length - 1);
         }
 
-        // Calculate heading degrees towards destination
-        const dLng = (destLng - origLng) * Math.PI / 180;
-        const lat1 = origLat * Math.PI / 180;
-        const lat2 = destLat * Math.PI / 180;
-        const y = Math.sin(dLng) * Math.cos(lat2);
-        const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
-        let heading = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+        const targetWp = seaWaypoints[nextWaypointIdx] || [destLat, destLng];
+        const heading = computeBearing(initialLat, initialLng, targetWp[0], targetWp[1]);
 
         const isDelayed = s.is_delayed;
         const hasExceptions = s.exceptions && s.exceptions.some(e => e.status !== 'RESOLVED');
@@ -532,9 +595,11 @@ document.addEventListener('DOMContentLoaded', function () {
             lng: initialLng,
             origLat, origLng,
             destLat, destLng,
+            seaWaypoints,
+            nextWaypointIdx,
             heading: Math.round(heading),
             speed: baseSpeed,
-            progress: isDelivered ? 100 : (idx * 4 + 25) % 90,
+            progress: isDelivered ? 100 : Math.max(10, Math.round((nextWaypointIdx / Math.max(1, seaWaypoints.length - 1)) * 100)),
             marker: null,
             routeLine: null,
             isDelayed,
@@ -561,13 +626,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const angle = vessel.heading;
-        const isAir = vessel.shipment.carrier && vessel.shipment.carrier.mode === 'AIR';
-
-        const svgShape = isAir ? `
-            <svg style="width: 14px; height: 14px; transform: rotate(${angle}deg);" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-            </svg>
-        ` : `
+        const svgShape = `
             <svg style="width: 14px; height: 14px; transform: rotate(${angle}deg);" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
             </svg>
@@ -626,18 +685,14 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // Initialize Markers & Lanes
+    // Initialize Markers & Maritime Sea Lanes
     vesselsRegistry.forEach(v => {
-        // Draw Route Line
-        v.routeLine = L.polyline([
-            [v.origLat, v.origLng],
-            [v.lat, v.lng],
-            [v.destLat, v.destLng]
-        ], {
+        // Draw Sea Route Line strictly along maritime waypoints
+        v.routeLine = L.polyline(splitAntimeridianSegments(v.seaWaypoints), {
             color: v.isDelayed ? '#F59E0B' : (v.hasExceptions ? '#F43F5E' : '#38BDF8'),
             weight: 2,
             dashArray: '4, 8',
-            opacity: 0.5
+            opacity: 0.6
         }).addTo(lanesLayer);
 
         // Vessel Marker
@@ -661,14 +716,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (activeFleetFilter === 'DELAYED' && !v.isDelayed) show = false;
             if (activeFleetFilter === 'EXCEPTIONS' && !v.hasExceptions) show = false;
             if (activeFleetFilter === 'DELIVERED' && !v.isDelivered) show = false;
-
-            // Mode Filter
-            const mode = s.carrier ? s.carrier.mode : 'OCEAN';
-            if (activeModeFilter !== 'ALL') {
-                if (activeModeFilter === 'OCEAN' && mode !== 'OCEAN') show = false;
-                if (activeModeFilter === 'AIR' && mode !== 'AIR') show = false;
-                if (activeModeFilter === 'LAND' && !['LAND', 'MULTIMODAL'].includes(mode)) show = false;
-            }
 
             // Search Filter
             if (currentSearchTerm) {
@@ -703,16 +750,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         const act = document.getElementById('filter-btn-' + filter);
         if (act) act.className = 'filter-fleet-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0F172A] text-white shadow-xs transition-all';
-        applyFilters();
-    };
-
-    window.setModeFilter = function(mode) {
-        activeModeFilter = mode;
-        document.querySelectorAll('.filter-mode-btn').forEach(b => {
-            b.className = 'filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 transition-all';
-        });
-        const act = document.getElementById('mode-btn-' + mode);
-        if (act) act.className = 'filter-mode-btn px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900 text-white transition-all';
         applyFilters();
     };
 
@@ -781,46 +818,59 @@ document.addEventListener('DOMContentLoaded', function () {
         selectedShipmentId = null;
     };
 
-    // REAL-TIME SIMULATION ENGINE: Glides ships smoothly along waypoints every 1.5s
+    // REAL-TIME SIMULATION ENGINE: Glides vessels smoothly along sea waypoints every 1.5s
     setInterval(function() {
         if (!simIsRunning) return;
 
         vesselsRegistry.forEach(v => {
-            if (v.isDelivered) return;
+            if (v.isDelivered || !v.seaWaypoints || v.seaWaypoints.length < 2) return;
 
-            // Small incremental delta based on speed and multiplier
-            const step = (v.speed / 3600) * 0.08 * simSpeedMultiplier;
+            const step = (v.speed / 3600) * 0.12 * simSpeedMultiplier;
+            let target = v.seaWaypoints[v.nextWaypointIdx];
 
-            // Move along destination direction with minor oceanic drift jitter
-            const latDiff = v.destLat - v.origLat;
-            const lngDiff = v.destLng - v.origLng;
-            const dist = Math.sqrt(latDiff * latDiff + lngDiff * lngDiff);
+            // Jump cleanly across the Pacific antimeridian (180 <-> -180)
+            if (Math.abs(target[1] - v.lng) > 180) {
+                v.lat = target[0];
+                v.lng = target[1];
+                if (v.nextWaypointIdx < v.seaWaypoints.length - 1) {
+                    v.nextWaypointIdx++;
+                    target = v.seaWaypoints[v.nextWaypointIdx];
+                }
+            }
 
-            if (dist > 0) {
+            const latDiff = target[0] - v.lat;
+            const lngDiff = target[1] - v.lng;
+            const dist = Math.hypot(latDiff, lngDiff);
+
+            if (dist <= step) {
+                v.lat = target[0];
+                v.lng = target[1];
+                if (v.nextWaypointIdx < v.seaWaypoints.length - 1) {
+                    v.nextWaypointIdx++;
+                } else {
+                    // Loop voyage smoothly back to departure sea lane for continuous demo
+                    v.lat = v.seaWaypoints[0][0];
+                    v.lng = v.seaWaypoints[0][1];
+                    v.nextWaypointIdx = 1;
+                }
+            } else if (dist > 0) {
                 v.lat += (latDiff / dist) * step;
                 v.lng += (lngDiff / dist) * step;
+            }
 
-                // Micro fluctuations in live speed and heading
-                v.speed = Math.max(12, Math.min(24, v.speed + (Math.random() * 0.4 - 0.2)));
-                v.heading = (v.heading + Math.round(Math.random() * 2 - 1) + 360) % 360;
+            const nextTarget = v.seaWaypoints[v.nextWaypointIdx] || target;
+            v.speed = Math.max(12, Math.min(24, v.speed + (Math.random() * 0.4 - 0.2)));
+            v.heading = Math.round(computeBearing(v.lat, v.lng, nextTarget[0], nextTarget[1]));
+            v.progress = Math.min(99, Math.max(5, Math.round((v.nextWaypointIdx / Math.max(1, v.seaWaypoints.length - 1)) * 100)));
 
-                // Update marker position and orientation
-                v.marker.setLatLng([v.lat, v.lng]);
-                v.marker.setIcon(createVesselSvgIcon(v));
+            v.marker.setLatLng([v.lat, v.lng]);
+            v.marker.setIcon(createVesselSvgIcon(v));
 
-                // Update intermediate leg of route line
-                v.routeLine.setLatLngs([
-                    [v.origLat, v.origLng],
-                    [v.lat, v.lng],
-                    [v.destLat, v.destLng]
-                ]);
-
-                // Update open drawer if this vessel is currently selected
-                if (selectedShipmentId === v.shipment.id) {
-                    document.getElementById('drawer-coords').textContent = `${v.lat.toFixed(4)}°, ${v.lng.toFixed(4)}°`;
-                    document.getElementById('drawer-speed').textContent = v.speed.toFixed(1);
-                    document.getElementById('drawer-heading').textContent = `${v.heading}°`;
-                }
+            if (selectedShipmentId === v.shipment.id) {
+                document.getElementById('drawer-coords').textContent = `${v.lat.toFixed(4)}°, ${v.lng.toFixed(4)}°`;
+                document.getElementById('drawer-speed').textContent = v.speed.toFixed(1);
+                document.getElementById('drawer-heading').textContent = `${v.heading}°`;
+                document.getElementById('drawer-progress').style.width = `${v.progress}%`;
             }
         });
     }, 1500);

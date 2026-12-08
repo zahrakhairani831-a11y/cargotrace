@@ -26,7 +26,7 @@ class WarehouseController extends Controller
         [
             'id' => 2,
             'code' => 'WH-SIN-02',
-            'name' => 'Singapore Changi Air & Sea CFS Hub',
+            'name' => 'Singapore PSA Maritime CFS Hub',
             'city' => 'Singapore',
             'country' => 'Singapore',
             'capacity_sqm' => 62000,

@@ -20,7 +20,7 @@ class CarrierController extends Controller
         $validated = $request->validate([
             'code' => 'required|string|max:20|unique:carriers,code',
             'name' => 'required|string|max:255',
-            'mode' => 'required|string|in:OCEAN,AIR,LAND,MULTIMODAL',
+            'mode' => 'required|string|in:OCEAN',
             'contact_email' => 'nullable|email|max:255',
             'contact_phone' => 'nullable|string|max:50',
             'tracking_url_template' => 'nullable|url|max:255',
