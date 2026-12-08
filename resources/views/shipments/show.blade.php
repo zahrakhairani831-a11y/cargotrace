@@ -217,6 +217,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <input type="text" name="resolution_notes" required placeholder="Enter resolution notes..."
+                                        data-ai-resolution-target
                                         class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-white border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-emerald-500">
                                     <button type="submit"
                                         class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all">
@@ -234,6 +235,89 @@
 
         <!-- 1 Column: Metadata & Scenario Governance Info -->
         <div class="space-y-6">
+            <!-- Gemini AI Copilot Card -->
+            <div class="ct-card bg-white p-5 border border-[#CBD5E1] space-y-4" id="geminiCopilotCard">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-bold text-[#0284C7] uppercase tracking-wider">Gemini 4 Hydrogen &bull; AI Copilot</span>
+                        <h4 class="text-sm font-bold text-[#0F172A]">Shipment Risk & SLA Copilot</h4>
+                    </div>
+                    <span id="geminiRiskBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-bold uppercase"></span>
+                </div>
+
+                <p class="text-xs text-[#475569]">
+                    Analyze tracking milestones, corridor SLA adherence, and open exceptions, or draft a consignee status update.
+                </p>
+
+                <button type="button" id="geminiAnalyzeBtn"
+                    class="w-full py-2 px-4 rounded-xl bg-[#0F172A] hover:bg-[#020617] text-white text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+                    <svg class="w-4 h-4 text-[#14B8A6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span id="geminiAnalyzeBtnText">Analyze Shipment with Gemini</span>
+                </button>
+
+                <div id="geminiErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs"></div>
+
+                <div id="geminiResultsBox" class="hidden space-y-3 pt-2 border-t border-[#CBD5E1]/60 text-xs">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#475569] block mb-1">Executive Summary</span>
+                        <p id="geminiExecutiveSummary" class="text-[#0F172A] leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-[#F1F5F9] border border-[#CBD5E1]/60">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#475569] block mb-1">SLA Assessment</span>
+                        <p id="geminiSlaAssessment" class="text-[#0F172A]"></p>
+                    </div>
+
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#475569] block mb-1">Recommended Actions</span>
+                        <ul id="geminiActionsList" class="space-y-1.5 list-disc pl-4 text-[#0F172A]"></ul>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-900">Draft Customer Update</span>
+                            <button type="button" id="geminiCopyDraftBtn"
+                                class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-800 text-[10px] font-bold hover:bg-emerald-100 transition-colors">
+                                Copy
+                            </button>
+                        </div>
+                        <p id="geminiCustomerDraft" class="text-emerald-950 leading-relaxed"></p>
+                    </div>
+
+                    <div id="geminiResolutionWrapper" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900">Suggested Resolution Note</span>
+                            @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
+                                <button type="button" id="geminiApplyResolutionBtn"
+                                    class="px-2 py-0.5 rounded bg-white border border-amber-300 text-amber-900 text-[10px] font-bold hover:bg-amber-100 transition-colors">
+                                    Fill Open Exception
+                                </button>
+                            @endif
+                        </div>
+                        <p id="geminiResolutionNote" class="text-amber-950"></p>
+                    </div>
+                </div>
+
+                <!-- Stateful Follow-up Question (uses Gemini previous_interaction_id) -->
+                <form id="geminiFollowUpForm" class="pt-3 border-t border-[#CBD5E1]/60 space-y-2">
+                    <label for="geminiQuestionInput" class="block text-[10px] font-bold uppercase tracking-wider text-[#475569]">
+                        Ask Follow-Up Question
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <input id="geminiQuestionInput" type="text" minlength="3" maxlength="1000" required
+                            placeholder="e.g. What customs docs should we verify?"
+                            class="flex-1 px-3 py-1.5 rounded-lg text-xs bg-[#F1F5F9] border border-[#CBD5E1] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0284C7]">
+                        <button type="submit" id="geminiFollowUpBtn"
+                            class="px-3 py-1.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-colors disabled:opacity-60">
+                            Ask
+                        </button>
+                    </div>
+                    <div id="geminiFollowUpAnswerBox" class="hidden p-3 rounded-xl bg-[#F8FAFC] border border-[#CBD5E1] text-xs text-[#0F172A] whitespace-pre-line leading-relaxed"></div>
+                </form>
+            </div>
+
             <!-- Scenario Governance Card -->
             <div class="ct-card bg-white p-5 border border-[#CBD5E1] space-y-3">
                 <span class="text-[10px] font-bold text-[#475569] uppercase tracking-wider">Corridor SLA & Policy</span>
@@ -430,4 +514,181 @@
         </div>
     </div>
 @endif
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const briefingUrl = @json(route('shipments.ai-briefing', $shipment));
+        const followUpUrl = @json(route('shipments.ai-follow-up', $shipment));
+
+        const analyzeBtn = document.getElementById('geminiAnalyzeBtn');
+        const analyzeBtnText = document.getElementById('geminiAnalyzeBtnText');
+        const errorBox = document.getElementById('geminiErrorBox');
+        const resultsBox = document.getElementById('geminiResultsBox');
+        const riskBadge = document.getElementById('geminiRiskBadge');
+        const summaryEl = document.getElementById('geminiExecutiveSummary');
+        const slaEl = document.getElementById('geminiSlaAssessment');
+        const actionsList = document.getElementById('geminiActionsList');
+        const draftEl = document.getElementById('geminiCustomerDraft');
+        const copyDraftBtn = document.getElementById('geminiCopyDraftBtn');
+        const resolutionWrapper = document.getElementById('geminiResolutionWrapper');
+        const resolutionNoteEl = document.getElementById('geminiResolutionNote');
+        const applyResolutionBtn = document.getElementById('geminiApplyResolutionBtn');
+
+        const followUpForm = document.getElementById('geminiFollowUpForm');
+        const questionInput = document.getElementById('geminiQuestionInput');
+        const followUpBtn = document.getElementById('geminiFollowUpBtn');
+        const followUpAnswerBox = document.getElementById('geminiFollowUpAnswerBox');
+
+        let lastInteractionId = null;
+
+        const riskStyles = {
+            LOW: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+            MEDIUM: 'bg-amber-100 text-amber-800 border border-amber-300',
+            HIGH: 'bg-orange-100 text-orange-800 border border-orange-300',
+            CRITICAL: 'bg-rose-100 text-rose-800 border border-rose-300',
+        };
+
+        const showError = (message) => {
+            errorBox.textContent = message;
+            errorBox.classList.remove('hidden');
+        };
+
+        const clearError = () => {
+            errorBox.textContent = '';
+            errorBox.classList.add('hidden');
+        };
+
+        analyzeBtn?.addEventListener('click', async () => {
+            clearError();
+            analyzeBtn.disabled = true;
+            analyzeBtnText.textContent = 'Analyzing with Gemini...';
+
+            try {
+                const res = await fetch(briefingUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({}),
+                });
+
+                const json = await res.json();
+                if (!res.ok) {
+                    showError(json.message || 'Unable to generate Gemini AI briefing.');
+                    return;
+                }
+
+                const payload = json.data || {};
+                const analysis = payload.analysis || {};
+                lastInteractionId = payload.interaction_id || null;
+
+                const risk = analysis.risk_level || 'MEDIUM';
+                riskBadge.textContent = `${risk} RISK`;
+                riskBadge.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase ${riskStyles[risk] || riskStyles.MEDIUM}`;
+                riskBadge.classList.remove('hidden');
+
+                summaryEl.textContent = analysis.executive_summary || '';
+                slaEl.textContent = analysis.sla_assessment || '';
+                draftEl.textContent = analysis.draft_customer_update || '';
+
+                actionsList.innerHTML = '';
+                (analysis.recommended_actions || []).forEach((action) => {
+                    const li = document.createElement('li');
+                    li.textContent = action;
+                    actionsList.appendChild(li);
+                });
+
+                if (analysis.suggested_resolution_note) {
+                    resolutionNoteEl.textContent = analysis.suggested_resolution_note;
+                    resolutionWrapper.classList.remove('hidden');
+                } else {
+                    resolutionWrapper.classList.add('hidden');
+                }
+
+                resultsBox.classList.remove('hidden');
+                analyzeBtnText.textContent = 'Refresh AI Briefing';
+            } catch (err) {
+                showError('Network error while contacting Gemini AI Copilot.');
+            } finally {
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        copyDraftBtn?.addEventListener('click', async () => {
+            if (!draftEl.textContent) {
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(draftEl.textContent);
+                copyDraftBtn.textContent = 'Copied';
+                setTimeout(() => {
+                    copyDraftBtn.textContent = 'Copy';
+                }, 1500);
+            } catch (_) {
+                copyDraftBtn.textContent = 'Select manually';
+            }
+        });
+
+        applyResolutionBtn?.addEventListener('click', () => {
+            const targetInput = document.querySelector('[data-ai-resolution-target]');
+            if (targetInput && resolutionNoteEl.textContent) {
+                targetInput.value = resolutionNoteEl.textContent;
+                targetInput.focus();
+                targetInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+
+        followUpForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const question = questionInput.value.trim();
+            if (question.length < 3) {
+                return;
+            }
+
+            clearError();
+            followUpBtn.disabled = true;
+            followUpBtn.textContent = '...';
+
+            try {
+                const res = await fetch(followUpUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        question,
+                        previous_interaction_id: lastInteractionId,
+                    }),
+                });
+
+                const json = await res.json();
+                if (!res.ok) {
+                    showError(json.message || 'Unable to answer follow-up question.');
+                    return;
+                }
+
+                const payload = json.data || {};
+                if (payload.interaction_id) {
+                    lastInteractionId = payload.interaction_id;
+                }
+
+                followUpAnswerBox.textContent = payload.answer || '';
+                followUpAnswerBox.classList.remove('hidden');
+                questionInput.value = '';
+            } catch (err) {
+                showError('Network error while contacting Gemini AI Copilot.');
+            } finally {
+                followUpBtn.disabled = false;
+                followUpBtn.textContent = 'Ask';
+            }
+        });
+    });
+</script>
+@endpush
 @endsection

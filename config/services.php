@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1'),
+        'model' => env('GEMINI_MODEL', 'gemini-4-hydrogen'),
+        'api_revision' => env('GEMINI_API_REVISION', '2026-05-20'),
+        'connect_timeout' => (int) env('GEMINI_CONNECT_TIMEOUT', 5),
+        'timeout' => (int) env('GEMINI_TIMEOUT', 30),
+    ],
+
 ];

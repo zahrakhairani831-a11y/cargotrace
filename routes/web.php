@@ -10,6 +10,7 @@ use App\Http\Controllers\LocationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScenarioController;
+use App\Http\Controllers\ShipmentAiController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\UserController;
@@ -42,6 +43,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/shipments', [ShipmentController::class, 'store'])->name('shipments.store')->middleware('role:admin,operator');
     Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
     Route::post('/shipments/{shipment}/transition', [ShipmentController::class, 'transition'])->name('shipments.transition')->middleware('role:admin,operator');
+    Route::post('/shipments/{shipment}/ai-briefing', [ShipmentAiController::class, 'briefing'])->middleware('throttle:20,1')->name('shipments.ai-briefing');
+    Route::post('/shipments/{shipment}/ai-follow-up', [ShipmentAiController::class, 'followUp'])->middleware('throttle:20,1')->name('shipments.ai-follow-up');
 
     // Global Map (Geospatial Fleet Tracking)
     Route::get('/global-map', [TrackingController::class, 'globalMap'])->name('global-map');
