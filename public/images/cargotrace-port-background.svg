@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#33231B"/>
+      <stop offset=".56" stop-color="#664834"/>
+      <stop offset="1" stop-color="#B2967D"/>
+    </linearGradient>
+    <linearGradient id="water" x1="800" y1="620" x2="800" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4A342A"/>
+      <stop offset="1" stop-color="#241812"/>
+    </linearGradient>
+    <radialGradient id="horizon" cx="0" cy="0" r="1" gradientTransform="matrix(0 360 -820 0 810 560)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E9E1D7" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#B2967D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="reflection" x1="800" y1="640" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7C9B8" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#D7C9B8" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="container-lines" width="36" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 11.5h36" stroke="#D7C9B8" stroke-opacity=".12"/>
+    </pattern>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h1600v690H0z"/>
+  <path fill="url(#horizon)" d="M0 280h1600v470H0z"/>
+  <circle cx="810" cy="520" r="118" fill="#E9E1D7" fill-opacity=".18"/>
+  <path fill="#241812" fill-opacity=".68" d="M0 590h1600v410H0z"/>
+  <path fill="url(#water)" d="M0 665h1600v335H0z"/>
+
+  <!-- Distant port buildings -->
+  <g fill="#241812" fill-opacity=".72">
+    <path d="M0 568h148v106H0zM150 600h186v80H150zM340 552h121v130H340zM470 588h206v94H470zM680 560h145v120H680zM824 598h194v84H824zM1020 550h164v133h-164zM1190 580h184v102h-184zM1378 540h222v144h-222z"/>
+    <path d="M0 544h122v24H0zm337-17h128v25H337zm348 6h151v27H685zm332-7h171v24h-171zm354-15h228v29h-228z"/>
+  </g>
+
+  <!-- Container stacks -->
+  <g fill="#7D5A44" fill-opacity=".9">
+    <path d="M0 650h120v65H0zM124 630h112v85H124zM240 658h132v60H240zM372 636h118v80H372zM1110 646h124v74h-124zM1238 622h116v96h-116zM1358 654h112v68h-112zM1474 628h126v92h-126z"/>
+  </g>
+  <g fill="url(#container-lines)">
+    <path d="M0 650h120v65H0zM124 630h112v85H124zM240 658h132v60H240zM372 636h118v80H372zM1110 646h124v74h-124zM1238 622h116v96h-116zM1358 654h112v68h-112zM1474 628h126v92h-126z"/>
+  </g>
+
+  <!-- Container cranes -->
+  <g stroke="#241812" stroke-linecap="square" stroke-linejoin="round">
+    <g stroke-width="15" stroke-opacity=".92">
+      <path d="M205 642V226l-44-36h256l-51 36v416M160 190l-33 54h79m209-54 37 54h-81"/>
+      <path d="M486 638V286l-38-30h230l-43 30v352M448 256l-29 49h72m187-49 30 49h-72"/>
+      <path d="M1202 644V250l-43-35h261l-47 35v394M1159 215l-32 52h76m217-52 34 52h-78"/>
+      <path d="M1414 642V315l-36-28h210l-39 28v327M1378 287l-27 44h68m169-44 28 44h-69"/>
+    </g>
+    <g stroke="#D7C9B8" stroke-opacity=".32" stroke-width="3">
+      <path d="M205 225v334m-41-367 85 367m108-334v334m-95-367-45 367M486 285v290m-36-319 76 319m108-290v290m-86-319-42 319M1202 249v315m-39-349 84 349m126-315v315m-111-349-49 349M1414 314v250m-34-277 69 277m124-250v250m-83-277-41 277"/>
+    </g>
+    <g stroke="#241812" stroke-width="7" stroke-opacity=".82">
+      <path d="M160 190h257M448 256h230M1159 215h261M1378 287h210M182 642h204m80-4h224m472 6h258m-72-2h187"/>
+      <path d="M242 226v147m167-147v147m99 60v132m131-132v132m602-351v155m168-155v155m-8 64v115m130-115v115"/>
+    </g>
+  </g>
+
+  <!-- Water reflections -->
+  <path fill="url(#reflection)" d="M0 677h1600v240H0z"/>
+  <g stroke="#D7C9B8" stroke-linecap="round" stroke-opacity=".22">
+    <path d="M44 742h260m48 31h194m95-48h208m65 67h180m91-39h260M92 842h184m78 22h260m86-44h144m68 56h262m41-24h205" stroke-width="4"/>
+    <path d="M22 783h97m238 35h142m386-57h126m151 79h180m75-131h147M458 911h155m501-24h220" stroke-width="2"/>
+  </g>
+
+  <!-- Warm harbor lights -->
+  <g fill="#E9C08C" fill-opacity=".72">
+    <circle cx="108" cy="620" r="5"/><circle cx="293" cy="641" r="4"/><circle cx="422" cy="611" r="5"/><circle cx="754" cy="623" r="4"/><circle cx="1080" cy="610" r="5"/><circle cx="1314" cy="637" r="4"/><circle cx="1512" cy="610" r="5"/>
+  </g>
+</svg>
