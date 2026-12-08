@@ -105,7 +105,7 @@ Feature tests cover authentication, tenant isolation, lifecycle transitions, rol
 
 The application is deployed on Railway and opens at the sign-in page:
 
-- **Live URL:** <https://cargotrace-production-72c5216d.up.railway.app/login>
+- **Live URL:** <https://cargotrace-uas-production-7fbecd8a.up.railway.app/login>
 - **Admin:** `admin@cargotrace.com`
 - **Operator:** `operator@cargotrace.com`
 - **Customer:** `budi@globalindotech.com`
