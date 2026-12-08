@@ -99,58 +99,62 @@
                 </div>
 
                 <!-- ADMINISTRATION -->
-                <div>
-                    <div class="px-3 pb-2 text-[10px] font-bold text-[#14B8A6] uppercase tracking-wider">
-                        Administration (Administrasi)
+                @if(auth()->user()->isAdmin() || auth()->user()->isOperator())
+                    <div>
+                        <div class="px-3 pb-2 text-[10px] font-bold text-[#14B8A6] uppercase tracking-wider">
+                            Administration (Administrasi)
+                        </div>
+                        <div class="space-y-1">
+                            <!-- Carriers -->
+                            <a href="{{ route('carriers.index') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('carriers.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
+                                <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('carriers.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                                </svg>
+                                <span>Carriers</span>
+                            </a>
+
+                            <!-- Locations / Hubs -->
+                            <a href="{{ route('locations.index') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('locations.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
+                                <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('locations.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                </svg>
+                                <span>Locations / Hubs</span>
+                            </a>
+
+                            <!-- Warehouses -->
+                            <a href="{{ route('warehouses.index') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('warehouses.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
+                                <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('warehouses.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </svg>
+                                <span>Warehouses</span>
+                            </a>
+
+                            @if(auth()->user()->isAdmin())
+                                <!-- Users -->
+                                <a href="{{ route('users.index') }}"
+                                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('users.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('users.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                    </svg>
+                                    <span>Users</span>
+                                </a>
+
+                                <!-- Audit Logs -->
+                                <a href="{{ route('audit-logs.index') }}"
+                                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('audit-logs.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('audit-logs.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    <span>Audit Logs</span>
+                                </a>
+                            @endif
+                        </div>
                     </div>
-                    <div class="space-y-1">
-                        <!-- Carriers -->
-                        <a href="{{ route('carriers.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('carriers.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
-                            <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('carriers.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                            </svg>
-                            <span>Carriers</span>
-                        </a>
-
-                        <!-- Locations / Hubs -->
-                        <a href="{{ route('locations.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('locations.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
-                            <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('locations.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            <span>Locations / Hubs</span>
-                        </a>
-
-                        <!-- Warehouses -->
-                        <a href="{{ route('warehouses.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('warehouses.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
-                            <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('warehouses.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                            </svg>
-                            <span>Warehouses</span>
-                        </a>
-
-                        <!-- Users -->
-                        <a href="{{ route('users.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('users.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
-                            <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('users.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                            </svg>
-                            <span>Users</span>
-                        </a>
-
-                        <!-- Audit Logs -->
-                        <a href="{{ route('audit-logs.index') }}"
-                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all {{ request()->routeIs('audit-logs.*') ? 'bg-[#CCFBF1] text-[#0F2926] shadow-sm font-bold' : 'text-[#A7F3D0] hover:text-white hover:bg-[#134E4A]/70' }}">
-                            <svg class="w-4 h-4 flex-shrink-0 {{ request()->routeIs('audit-logs.*') ? 'text-[#14B8A6]' : 'text-[#0F766E]' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                            <span>Audit Logs</span>
-                        </a>
-                    </div>
-                </div>
+                @endif
             </nav>
         </div>
 
