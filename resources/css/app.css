@@ -31,10 +31,12 @@
 }
 
 /* Teal and mint CargoTrace palette */
-body {
-    background-color: #F0FDFA;
-    color: #0F2926;
-    font-family: var(--font-sans);
+@layer base {
+    body {
+        background-color: #F0FDFA;
+        color: #0F2926;
+        font-family: var(--font-sans);
+    }
 }
 
 .ct-card {
